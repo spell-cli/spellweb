@@ -411,9 +411,17 @@ func TestHomeTemplate(t *testing.T) {
 		assertNotContains(t, page, old)
 	}
 	assertContains(t, page, "How it works")
-	assertContains(t, page, "Local spellbook")
-	assertContains(t, page, "Checked flags")
-	assertContains(t, page, "Argv execution")
+	// Outer cards are swapped; the featured middle card stays in the center.
+	argvIdx := strings.Index(page, "<h3>Argv execution</h3>")
+	flagsIdx := strings.Index(page, "<h3>Checked flags</h3>")
+	spellbookIdx := strings.Index(page, "<h3>Local spellbook</h3>")
+	if argvIdx < 0 || flagsIdx < 0 || spellbookIdx < 0 || !(argvIdx < flagsIdx && flagsIdx < spellbookIdx) {
+		t.Errorf("how it works card order: argv=%d flags=%d spellbook=%d", argvIdx, flagsIdx, spellbookIdx)
+	}
+	featuredIdx := strings.Index(page, `class="tri-cell tri-featured"`)
+	if featuredIdx < 0 || featuredIdx > flagsIdx || strings.Index(page[featuredIdx:], "<h3>Checked flags</h3>") != strings.Index(page[featuredIdx:], "<h3>") {
+		t.Errorf("featured styling must stay on the Checked flags card")
+	}
 	assertContains(t, page, "Supported tools")
 	for _, pack := range []string{
 		"aws", "az", "cloudflare", "curl", "docker", "flyctl", "gcloud", "gh",
