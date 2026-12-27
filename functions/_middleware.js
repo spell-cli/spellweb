@@ -1,7 +1,9 @@
 // Cloudflare Pages Functions middleware. Static pages and assets are served
 // directly by Pages; API, cast, admin, and health paths are proxied to the Go
 // backend on the VPS so the public origin stays same-origin for the browser
-// and existing CLI clients.
+// and existing CLI clients. API_ORIGIN overrides the backend base URL; the
+// hosted default routes through an existing DNS-only hostname path because
+// Workers cannot fetch raw IPs or the same Pages hostname without looping.
 const PROXY_PREFIXES = ['/api/', '/v1/', '/admin/'];
 const PROXY_EXACT = new Set(['/healthz']);
 
@@ -46,7 +48,7 @@ export async function onRequest(context) {
   const configuredOrigin = (context.env.API_ORIGIN || '').replace(/\/+$/, '');
   const target = configuredOrigin
     ? new URL(url.pathname + url.search, configuredOrigin)
-    : new URL(url.pathname + url.search, 'https://spell.nirbhay.me');
+    : new URL('/__spellweb' + url.pathname + url.search, 'https://paste.nirbhay.me');
   const headers = new Headers(context.request.headers);
   headers.delete('host');
   // Preserve the visitor address for the backend rate limiter when the edge
@@ -61,9 +63,6 @@ export async function onRequest(context) {
     headers,
     redirect: 'manual',
   };
-  if (!configuredOrigin) {
-    init.cf = { resolveOverride: context.env.API_ORIGIN_IP || '13.126.239.156' };
-  }
   if (method !== 'GET' && method !== 'HEAD') {
     init.body = await context.request.arrayBuffer();
   }
