@@ -133,11 +133,13 @@ The public frontend can be hosted on Cloudflare Pages while the Go server stays
 on the VPS as the API and cast backend.
 
 1. Deploy the Go server first so `/api/config` is available.
-2. Create a proxied origin hostname for the backend, for example
-   `spell-origin.example.com`, with an A record to the VPS. Install a
-   Cloudflare Origin CA certificate for it and add an nginx server block that
-   proxies to `127.0.0.1:8080` (same body limits and cast read timeouts as the
-   main `deploy/nginx.conf` block).
+2. Make the backend reachable from Pages Functions at an HTTPS base URL.
+   Workers cannot fetch raw IPs, and fetching the same Pages hostname loops,
+   so the hosted deployment exposes only the API prefixes at
+   `https://paste.nirbhay.me/__spellweb` through nginx to `127.0.0.1:8080`
+   (same body limits and cast read timeouts as the main `deploy/nginx.conf`
+   block). Other deployments can use any HTTPS transport path and override it
+   with the `API_ORIGIN` Pages environment variable.
 3. Build the static site:
 
    ```sh
@@ -152,8 +154,9 @@ on the VPS as the API and cast backend.
    npx wrangler@4 pages deploy dist/web --project-name=spellweb --branch=master
    ```
 
-   Set the `API_ORIGIN` Pages environment variable to the origin hostname if it
-   is not the default `https://spell-origin.nirbhay.me`.
+   Set the `API_ORIGIN` Pages environment variable to the backend HTTPS base
+   URL if it is not the default `https://paste.nirbhay.me/__spellweb` set in
+   `functions/_middleware.js`.
 5. Attach the custom domain `spell.nirbhay.me` to the `spellweb` Pages project.
    Cloudflare then serves the static pages and routes the API prefixes through
    Pages Functions to the VPS.
