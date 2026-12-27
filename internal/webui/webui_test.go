@@ -369,6 +369,7 @@ func TestHomeTemplate(t *testing.T) {
 	}
 	// Quick install strip with both one-liners, platform tabs, and copy buttons.
 	assertContains(t, page, `<h2 id="install-title">Install the CLI</h2>`)
+	assertContains(t, page, "Spell CLI autocompletion requires PowerShell 7.2+ or PSReadLine 2.0 on Windows, and zsh on macOS and Linux.")
 	assertContains(t, page, `data-os-switcher`)
 	assertContains(t, page, "curl -fsSL https://raw.githubusercontent.com/spell-cli/spell/master/scripts/install.sh | sh")
 	assertContains(t, page, "irm https://raw.githubusercontent.com/spell-cli/spell/master/scripts/install.ps1 | iex")
@@ -525,6 +526,9 @@ func TestInstallTemplate(t *testing.T) {
 	}
 	assertContains(t, page, "spell --version")
 	assertContains(t, page, "Verifies checksums")
+	if strings.Count(page, "Spell CLI autocompletion requires PowerShell 7.2+ or PSReadLine 2.0 on Windows, and zsh on macOS and Linux.") != 2 {
+		t.Errorf("install template should state the autocompletion requirement in the installer and completion sections")
+	}
 	assertContains(t, page, "SPELL_VERSION")
 	assertContains(t, page, "SPELL_INSTALL_DIR")
 	assertContains(t, page, "/usr/local/bin")
@@ -630,6 +634,7 @@ func TestDocsTemplate(t *testing.T) {
 	assertContains(t, page, "zsh-autocomplete")
 	assertContains(t, page, "PowerShell 7.2+")
 	assertContains(t, page, "SpellPredictor")
+	assertContains(t, page, "Spell CLI autocompletion requires PowerShell 7.2+ or PSReadLine 2.0 on Windows, and zsh on macOS and Linux.")
 	assertNotContains(t, page, "fish uses its completions")
 	assertContains(t, page, "https://github.com/spell-cli/spell/blob/master/docs/reference.md")
 	assertContains(t, page, "https://github.com/spell-cli/spell/blob/master/docs/architecture.md")

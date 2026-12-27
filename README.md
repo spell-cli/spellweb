@@ -29,6 +29,8 @@ The home page embeds one silent 1280x720 H.264 terminal workflow video at
 `internal/webui/static/demos/demo-poster.png`. It shows offline search, command
 anatomy, Tab completion, and a grounded cast plan.
 
+Spell CLI autocompletion requires PowerShell 7.2+ or PSReadLine 2.0 on Windows, and zsh on macOS and Linux.
+
 ## Status
 
 Live at https://spell.nirbhay.me. The public frontend is hosted on Cloudflare
