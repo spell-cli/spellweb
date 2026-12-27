@@ -194,6 +194,7 @@ func TestHomePageRendering(t *testing.T) {
 		"git commit",
 		"Record changes",
 		`<h2 id="install-title">Install the CLI</h2>`,
+		"Spell CLI autocompletion requires PowerShell 7.2+ or PSReadLine 2.0 on Windows, and zsh on macOS and Linux.",
 		"curl -fsSL https://raw.githubusercontent.com/spell-cli/spell/master/scripts/install.sh | sh",
 		"irm https://raw.githubusercontent.com/spell-cli/spell/master/scripts/install.ps1 | iex",
 		`data-copy-target="#install-unix"`,
@@ -286,10 +287,14 @@ func TestInstallPage(t *testing.T) {
 		`id="platforms"`,
 		`id="completion"`,
 		`id="source"`,
+		"Spell CLI autocompletion requires PowerShell 7.2+ or PSReadLine 2.0 on Windows, and zsh on macOS and Linux.",
 	} {
 		if !strings.Contains(html, want) {
 			t.Fatalf("install page missing %q", want)
 		}
+	}
+	if strings.Count(html, "Spell CLI autocompletion requires PowerShell 7.2+ or PSReadLine 2.0 on Windows, and zsh on macOS and Linux.") != 2 {
+		t.Fatal("install page should state the autocompletion requirement in the installer and completion sections")
 	}
 	if len(env.fake.calls) != 0 {
 		t.Fatalf("install page invoked spell: %v", env.fake.calls)
@@ -324,6 +329,7 @@ func TestDocsPage(t *testing.T) {
 		">GitHub</a>",
 		`spell "undo last commit"`,
 		"does not invent flags",
+		"Spell CLI autocompletion requires PowerShell 7.2+ or PSReadLine 2.0 on Windows, and zsh on macOS and Linux.",
 	} {
 		if !strings.Contains(html, want) {
 			t.Fatalf("docs page missing %q", want)
