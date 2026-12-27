@@ -43,8 +43,10 @@ export async function onRequest(context) {
     }
     return context.next();
   }
-  const origin = (context.env.API_ORIGIN || 'https://spell-origin.nirbhay.me').replace(/\/+$/, '');
-  const target = new URL(url.pathname + url.search, origin);
+  const configuredOrigin = (context.env.API_ORIGIN || '').replace(/\/+$/, '');
+  const target = configuredOrigin
+    ? new URL(url.pathname + url.search, configuredOrigin)
+    : new URL(url.pathname + url.search, 'https://spell.nirbhay.me');
   const headers = new Headers(context.request.headers);
   headers.delete('host');
   // Preserve the visitor address for the backend rate limiter when the edge
@@ -59,6 +61,9 @@ export async function onRequest(context) {
     headers,
     redirect: 'manual',
   };
+  if (!configuredOrigin) {
+    init.cf = { resolveOverride: context.env.API_ORIGIN_IP || '13.126.239.156' };
+  }
   if (method !== 'GET' && method !== 'HEAD') {
     init.body = await context.request.arrayBuffer();
   }
